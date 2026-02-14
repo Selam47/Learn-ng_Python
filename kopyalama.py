@@ -1,0 +1,43 @@
+import os
+import shutil
+from datetime import datetime
+
+def copy_all_files(src, dst):
+    total_files = 0  
+    start_time = datetime.now()
+
+    for dirpath, dirnames, filenames in os.walk(src):
+    
+        dirnames[:] = [d for d in dirnames if d not in ['System Volume Information', '$RECYCLE.BIN']]
+
+        
+        for dirname in dirnames:
+            target_dir = os.path.join(dst, os.path.relpath(os.path.join(dirpath, dirname), src))
+            if not os.path.exists(target_dir):
+                os.makedirs(target_dir)
+
+       
+        for filename in filenames:
+            src_file = os.path.join(dirpath, filename)
+            dst_file = os.path.join(dst, os.path.relpath(src_file, src))
+            
+            try:
+                if not os.path.exists(dst_file): 
+                    shutil.copy2(src_file, dst_file)  
+                    print(f"Dosya kopyalandı: {src_file} -> {dst_file}") 
+                    total_files += 1 
+            except PermissionError:
+                print(f"Erişim izni reddedildi: {src_file}")  
+
+    end_time = datetime.now() 
+
+    
+    time_taken = end_time - start_time  
+    print(f"Kopyalama işlemi tamamlandı! {total_files} dosya kopyalandı.")
+    print(f"Toplam süre: {time_taken}")
+
+# Kullanım
+src_dir = 'F:\\' 
+dst_dir = 'E:\\'  
+
+copy_all_files(src_dir, dst_dir)
